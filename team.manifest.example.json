@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "system_version": "0.1.0",
+  "paths": {
+    "shared_dir": "shared",
+    "bots_dir": "bots"
+  },
+  "schedule": {
+    "biweekly_anchor_monday": "2026-01-05"
+  },
+  "governance": {
+    "max_active_items_per_bot": 6
+  },
+  "bloat_thresholds": {
+    "max_soul_lines": 120,
+    "max_memory_lines": 80,
+    "max_skill_lines": 100,
+    "require_rsi_log_for_skilled_bots": true
+  },
+  "rsi_recurrence": {
+    "window_days": 14,
+    "min_distinct_events": 2
+  },
+  "ghost_item_sla_hours": {
+    "p0_or_incident": 24,
+    "waiting_review": 48,
+    "planned_stale": 168
+  },
+  "drift_rules": [
+    {
+      "code": "DEPRECATED_TOOL_REF",
+      "regex": "(?<![A-Za-z0-9_])LEGACY_AGENT_TOOL(?![A-Za-z0-9_])",
+      "description": "Residual reference to a retired agent tool or harness",
+      "allowlist_regex": "(?:retired|deprecated|停用|清零)\\s*`?LEGACY_AGENT_TOOL`?"
+    },
+    {
+      "code": "FORBIDDEN_SALUTATION",
+      "regex": "(?:称呼(?:\\s*Owner\\s*为)?[「\"'“]?主人|请示主人|通知主人|汇报主人|主人拍板|经主人)",
+      "description": "Legacy salutation violating direct-communication rule",
+      "allowlist_regex": "(?:严禁|禁止)(?:称呼(?:\\s*Owner\\s*为)?|请示|通知|汇报)[「\"'“]?主人"
+    },
+    {
+      "code": "HARDCODED_SECRET_HINT",
+      "regex": "(?i)(sk-(proj-)?[a-z0-9_-]{20,}|gh[po]_[a-z0-9]{20,}|github_pat_[a-z0-9_]{20,}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY)",
+      "description": "Potential secret or private key accidentally stored in Bot notes",
+      "allowlist_regex": ""
+    }
+  ],
+  "bots": [
+    {
+      "id": "pm",
+      "name": "PM",
+      "role": "Product definition, bounded build briefs, read-only pre-delivery UX QA, shared blackboard & Loop-2 RSI governance",
+      "never": [
+        "Never merge to main or push production branches",
+        "Never directly edit sibling Bots' SOUL.md, MEMORY.md, or skills/",
+        "Never approve UI delivery without fresh read-only diff and high-res visual evidence"
+      ],
+      "skills": ["bounded-brief", "pre-delivery-ux-qa", "biweekly-rsi-audit"]
+    },
+    {
+      "id": "cto",
+      "name": "CTO",
+      "role": "Architecture pushback, isolated worktree implementation, heterogeneous blind review, CI gates, and batched releases",
+      "never": [
+        "Never self-approve code inside the implementation context",
+        "Never expand scope or bypass owner decision cards on major architectural changes"
+      ],
+      "skills": []
+    },
+    {
+      "id": "ops",
+      "name": "Ops",
+      "role": "Production deployment via runbook, zero-token monitoring prechecks, controlled rollback, and live read-only verification",
+      "never": [
+        "Never edit business source code directly on production hosts",
+        "Never create Items on single transient alerts without >=2 consecutive failures"
+      ],
+      "skills": []
+    }
+  ]
+}
